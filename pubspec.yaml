@@ -1,0 +1,48 @@
+name: drepto_healthcare_app
+description: "Comprehensive Flutter-based healthcare mobile application with role-based access control and integrated e-commerce functionality"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # Core dependencies
+  cupertino_icons: ^1.0.2
+  
+  # Image handling
+  cached_network_image: ^3.3.1
+  flutter_svg: ^2.0.9
+  
+  # Responsive design
+  sizer: ^2.0.15
+  
+  # Storage & persistence
+  shared_preferences: ^2.2.2
+  
+  # Networking
+  dio: ^5.7.0
+  connectivity_plus: ^5.0.2
+  
+  # Data visualization
+  fl_chart: ^0.65.0
+  
+  # UI enhancement
+  fluttertoast: ^8.2.4
+  google_fonts: ^6.1.0
+  
+  # Additional packages
+  flutter_slidable: ^4.0.3
+  intl: ^0.19.0
+
+  smooth_page_indicator: ^2.0.1
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
