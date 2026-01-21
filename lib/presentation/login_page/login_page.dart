@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
+import 'package:provider/provider.dart';
+import '../../core/providers/auth_provider.dart';
 import '../../core/app_export.dart';
 
 class LoginPage extends StatefulWidget {
@@ -31,37 +33,52 @@ class _LoginPageState extends State<LoginPage> {
 
     setState(() => _isLoading = true);
 
-    // Simulate authentication
-    await Future.delayed(const Duration(seconds: 2));
+    try {
+      await context.read<AuthProvider>().login(
+            email: _emailController.text,
+            password: _passwordController.text,
+            role: _selectedRole,
+          );
 
-    setState(() => _isLoading = false);
+      if (!mounted) return;
 
-    if (!mounted) return;
+      // Navigate based on the selected role
+      String targetRoute;
+      switch (_selectedRole) {
+        case 'Doctor':
+          targetRoute = AppRoutes.doctorDashboard;
+          break;
+        case 'Nurse':
+          targetRoute = AppRoutes.nurseDashboard;
+          break;
+        case 'Patient':
+        default:
+          targetRoute = AppRoutes.patientDashboard;
+          break;
+      }
 
-    // Navigate based on the selected role
-    String targetRoute;
-    switch (_selectedRole) {
-      case 'Doctor':
-        targetRoute = AppRoutes.doctorDashboard;
-        break;
-      case 'Nurse':
-        targetRoute = AppRoutes.nurseDashboard;
-        break;
-      case 'Patient':
-      default:
-        targetRoute = AppRoutes.patientDashboard;
-        break;
+      Navigator.of(context, rootNavigator: true)
+          .pushReplacementNamed(targetRoute);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Login Successful! Welcome back.'),
+          backgroundColor: AppTheme.successLight,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Login Failed: $e'),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
-
-    Navigator.of(context, rootNavigator: true)
-        .pushReplacementNamed(targetRoute);
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Login Successful! Welcome back.'),
-        backgroundColor: AppTheme.successLight,
-      ),
-    );
   }
 
   @override

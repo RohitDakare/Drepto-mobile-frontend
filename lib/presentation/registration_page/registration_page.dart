@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sizer/sizer.dart';
+import 'package:provider/provider.dart';
+import '../../core/providers/auth_provider.dart';
 
 import '../../core/app_export.dart';
 import './widgets/password_strength_widget.dart';
@@ -107,27 +109,64 @@ class _RegistrationPageState extends State<RegistrationPage> {
 
     setState(() => _isLoading = true);
 
-    await Future.delayed(const Duration(seconds: 2));
+    final nameParts = _nameController.text.trim().split(' ');
+    String firstName = nameParts.isNotEmpty ? nameParts.first : 'User';
+    String lastName =
+        nameParts.length > 1 ? nameParts.sublist(1).join(' ') : 'User';
 
-    setState(() => _isLoading = false);
+    final Map<String, dynamic> data = {
+      'firstName': firstName,
+      'lastName': lastName,
+      'email': _emailController.text,
+      'mobileNumber': _phoneController.text,
+      'password': _passwordController.text,
+      'age': 30, // Default age
+      'gender': 'male', // Default gender
+    };
 
-    if (!mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Welcome to Drepto Healthcare, ${_nameController.text}!'),
-        backgroundColor: AppTheme.successLight,
-      ),
-    );
-
-    String route = '/patient-dashboard';
     if (_selectedRole == 'Doctor') {
-      route = '/doctor-dashboard';
+      data['licenseNumber'] = _licenseController.text;
+      data['specialization'] = 'General';
     } else if (_selectedRole == 'Nurse') {
-      route = '/nurse-dashboard';
+      data['licenseNumber'] = _licenseController.text;
+      data['specializations'] = ['General'];
     }
 
-    Navigator.of(context, rootNavigator: true).pushReplacementNamed(route);
+    try {
+      await context.read<AuthProvider>().register(
+            role: _selectedRole!,
+            data: data,
+          );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content:
+              Text('Welcome to Drepto Healthcare, ${_nameController.text}!'),
+          backgroundColor: AppTheme.successLight,
+        ),
+      );
+
+      String route = AppRoutes.patientDashboard;
+      if (_selectedRole == 'Doctor') {
+        route = AppRoutes.doctorDashboard;
+      } else if (_selectedRole == 'Nurse') {
+        route = AppRoutes.nurseDashboard;
+      }
+
+      Navigator.of(context, rootNavigator: true).pushReplacementNamed(route);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Registration Failed: $e'),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override

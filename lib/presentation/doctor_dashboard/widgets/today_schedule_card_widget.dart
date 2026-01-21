@@ -3,6 +3,7 @@ import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../../core/app_export.dart';
+import '../../../data/services/api_services.dart';
 
 /// Today's schedule card widget showing chronological appointment list
 class TodayScheduleCardWidget extends StatefulWidget {
@@ -14,47 +15,36 @@ class TodayScheduleCardWidget extends StatefulWidget {
 }
 
 class _TodayScheduleCardWidgetState extends State<TodayScheduleCardWidget> {
-  final List<Map<String, dynamic>> appointments = [
-    {
-      "id": 1,
-      "patientName": "John Anderson",
-      "patientImage":
-          "https://cdn.pixabay.com/photo/2015/03/04/22/35/avatar-659652_640.png",
-      "semanticLabel":
-          "Professional headshot of a man with short brown hair wearing a blue shirt",
-      "appointmentType": "Consultation",
-      "chiefComplaint": "Chest pain and shortness of breath",
-      "time": "09:00 AM",
-      "duration": "30 min",
-      "typeColor": 0xFF007E85,
-    },
-    {
-      "id": 2,
-      "patientName": "Maria Garcia",
-      "patientImage":
-          "https://cdn.pixabay.com/photo/2015/03/04/22/35/avatar-659652_640.png",
-      "semanticLabel":
-          "Professional headshot of a woman with long dark hair wearing a white blouse",
-      "appointmentType": "Follow-up",
-      "chiefComplaint": "Post-surgery checkup",
-      "time": "10:00 AM",
-      "duration": "20 min",
-      "typeColor": 0xFF007E85,
-    },
-    {
-      "id": 3,
-      "patientName": "Robert Chen",
-      "patientImage":
-          "https://cdn.pixabay.com/photo/2015/03/04/22/35/avatar-659652_640.png",
-      "semanticLabel":
-          "Professional headshot of a man with black hair and glasses wearing a gray suit",
-      "appointmentType": "Emergency",
-      "chiefComplaint": "Severe chest pain",
-      "time": "11:30 AM",
-      "duration": "45 min",
-      "typeColor": 0xFFDC2626,
-    },
-  ];
+  List<Map<String, dynamic>> appointments = [];
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchAppointments();
+  }
+
+  Future<void> _fetchAppointments() async {
+    setState(() => _isLoading = true);
+    try {
+      final service = AppointmentService();
+      final data = await service.getMyAppointments();
+      if (mounted) {
+        setState(() {
+          appointments = List<Map<String, dynamic>>.from(data);
+        });
+      }
+    } catch (e) {
+      // Handle error gracefully, possibly show empty state
+      if (mounted) {
+        // debugPrint('Error fetching appointments: $e');
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
 
   void _showAppointmentDetails(Map<String, dynamic> appointment) {
     showModalBottomSheet(
@@ -239,154 +229,170 @@ class _TodayScheduleCardWidgetState extends State<TodayScheduleCardWidget> {
               ],
             ),
             SizedBox(height: 2.h),
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: appointments.length,
-              separatorBuilder: (context, index) => SizedBox(height: 1.h),
-              itemBuilder: (context, index) {
-                final appointment = appointments[index];
-                return Slidable(
-                  key: ValueKey(appointment["id"]),
-                  endActionPane: ActionPane(
-                    motion: const ScrollMotion(),
-                    children: [
-                      SlidableAction(
-                        onPressed: (context) {},
-                        backgroundColor: theme.colorScheme.primary,
-                        foregroundColor: theme.colorScheme.onPrimary,
-                        icon: Icons.play_arrow,
-                        label: 'Start',
-                      ),
-                      SlidableAction(
-                        onPressed: (context) {},
-                        backgroundColor: const Color(0xFFD97706),
-                        foregroundColor: Colors.white,
-                        icon: Icons.schedule,
-                        label: 'Reschedule',
-                      ),
-                      SlidableAction(
-                        onPressed: (context) {},
-                        backgroundColor: const Color(0xFF2D7A2D),
-                        foregroundColor: Colors.white,
-                        icon: Icons.note_add,
-                        label: 'Notes',
-                      ),
-                    ],
+            if (_isLoading)
+              const Center(child: CircularProgressIndicator())
+            else if (appointments.isEmpty)
+              Center(
+                child: Text(
+                  'No appointments for today',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
-                  child: InkWell(
-                    onTap: () => _showAppointmentDetails(appointment),
-                    onLongPress: () => _showAppointmentDetails(appointment),
-                    borderRadius: BorderRadius.circular(12),
-                    child: Container(
-                      padding: EdgeInsets.all(3.w),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surface,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: Color(
-                            appointment["typeColor"] as int,
-                          ).withValues(alpha: 0.3),
-                          width: 1,
+                ),
+              )
+            else
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: appointments.length,
+                separatorBuilder: (context, index) => SizedBox(height: 1.h),
+                itemBuilder: (context, index) {
+                  final appointment = appointments[index];
+                  return Slidable(
+                    key: ValueKey(appointment["id"]),
+                    endActionPane: ActionPane(
+                      motion: const ScrollMotion(),
+                      children: [
+                        SlidableAction(
+                          onPressed: (context) {},
+                          backgroundColor: theme.colorScheme.primary,
+                          foregroundColor: theme.colorScheme.onPrimary,
+                          icon: Icons.play_arrow,
+                          label: 'Start',
                         ),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 15.w,
-                            height: 15.w,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Color(appointment["typeColor"] as int),
-                                width: 2,
-                              ),
-                            ),
-                            child: ClipOval(
-                              child: CustomImageWidget(
-                                imageUrl: appointment["patientImage"] as String,
-                                width: 15.w,
-                                height: 15.w,
-                                fit: BoxFit.cover,
-                                semanticLabel:
-                                    appointment["semanticLabel"] as String,
-                              ),
-                            ),
+                        SlidableAction(
+                          onPressed: (context) {},
+                          backgroundColor: const Color(0xFFD97706),
+                          foregroundColor: Colors.white,
+                          icon: Icons.schedule,
+                          label: 'Reschedule',
+                        ),
+                        SlidableAction(
+                          onPressed: (context) {},
+                          backgroundColor: const Color(0xFF2D7A2D),
+                          foregroundColor: Colors.white,
+                          icon: Icons.note_add,
+                          label: 'Notes',
+                        ),
+                      ],
+                    ),
+                    child: InkWell(
+                      onTap: () => _showAppointmentDetails(appointment),
+                      onLongPress: () => _showAppointmentDetails(appointment),
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        padding: EdgeInsets.all(3.w),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surface,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Color(
+                              appointment["typeColor"] as int,
+                            ).withValues(alpha: 0.3),
+                            width: 1,
                           ),
-                          SizedBox(width: 3.w),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  appointment["patientName"] as String,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 15.w,
+                              height: 15.w,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Color(appointment["typeColor"] as int),
+                                  width: 2,
                                 ),
-                                SizedBox(height: 0.5.h),
-                                Text(
-                                  appointment["chiefComplaint"] as String,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                  maxLines: 1,
+                              ),
+                              child: ClipOval(
+                                child: CustomImageWidget(
+                                  imageUrl:
+                                      appointment["patientImage"] as String,
+                                  width: 15.w,
+                                  height: 15.w,
+                                  fit: BoxFit.cover,
+                                  semanticLabel:
+                                      appointment["semanticLabel"] as String,
                                 ),
-                                SizedBox(height: 0.5.h),
-                                Row(
-                                  children: [
-                                    Container(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 2.w,
-                                        vertical: 0.5.h,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: Color(
-                                          appointment["typeColor"] as int,
-                                        ).withValues(alpha: 0.1),
-                                        borderRadius: BorderRadius.circular(4),
-                                      ),
-                                      child: Text(
-                                        appointment["appointmentType"]
-                                            as String,
-                                        style:
-                                            theme.textTheme.bodySmall?.copyWith(
+                              ),
+                            ),
+                            SizedBox(width: 3.w),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    appointment["patientName"] as String,
+                                    style:
+                                        theme.textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  SizedBox(height: 0.5.h),
+                                  Text(
+                                    appointment["chiefComplaint"] as String,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 1,
+                                  ),
+                                  SizedBox(height: 0.5.h),
+                                  Row(
+                                    children: [
+                                      Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 2.w,
+                                          vertical: 0.5.h,
+                                        ),
+                                        decoration: BoxDecoration(
                                           color: Color(
                                             appointment["typeColor"] as int,
+                                          ).withValues(alpha: 0.1),
+                                          borderRadius:
+                                              BorderRadius.circular(4),
+                                        ),
+                                        child: Text(
+                                          appointment["appointmentType"]
+                                              as String,
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                            color: Color(
+                                              appointment["typeColor"] as int,
+                                            ),
+                                            fontWeight: FontWeight.w500,
                                           ),
-                                          fontWeight: FontWeight.w500,
                                         ),
                                       ),
-                                    ),
-                                    SizedBox(width: 2.w),
-                                    CustomIconWidget(
-                                      iconName: 'schedule',
-                                      color: theme.colorScheme.onSurfaceVariant,
-                                      size: 14,
-                                    ),
-                                    SizedBox(width: 1.w),
-                                    Text(
-                                      '${appointment["time"]} (${appointment["duration"]})',
-                                      style:
-                                          theme.textTheme.bodySmall?.copyWith(
+                                      SizedBox(width: 2.w),
+                                      CustomIconWidget(
+                                        iconName: 'schedule',
                                         color:
                                             theme.colorScheme.onSurfaceVariant,
+                                        size: 14,
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              ],
+                                      SizedBox(width: 1.w),
+                                      Text(
+                                        '${appointment["time"]} (${appointment["duration"]})',
+                                        style:
+                                            theme.textTheme.bodySmall?.copyWith(
+                                          color: theme
+                                              .colorScheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                );
-              },
-            ),
+                  );
+                },
+              ),
           ],
         ),
       ),

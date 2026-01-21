@@ -24,7 +24,7 @@ class AuthService {
           'firstName': firstName,
           'lastName': lastName,
           'email': email,
-          'mobileNumber': mobileNumber,
+          'mobileNumber': int.tryParse(mobileNumber) ?? mobileNumber,
           'password': password,
           'age': age,
           'gender': gender,

@@ -23,7 +23,6 @@ class _DoctorDashboardState extends State<DoctorDashboard>
     with TickerProviderStateMixin {
   late TabController _tabController;
 
-  // Mock doctor data
   final Map<String, dynamic> doctorData = {
     "name": "Dr. Sarah Mitchell",
     "specialty": "Cardiologist",

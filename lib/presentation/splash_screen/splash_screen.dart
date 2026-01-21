@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:provider/provider.dart';
+import '../../core/providers/auth_provider.dart';
 import '../../core/app_export.dart';
 
 /// Splash Screen - Initial screen shown when app launches
@@ -52,21 +54,28 @@ class _SplashScreenState extends State<SplashScreen>
 
     if (!mounted) return;
 
-    final prefs = await SharedPreferences.getInstance();
-    final onboardingCompleted = prefs.getBool('onboarding_completed') ?? false;
-
-    // Check if user is authenticated
-    // final apiClient = ApiClient();
-    // final isAuthenticated = await apiClient.isAuthenticated();
+    final authProvider = context.read<AuthProvider>();
+    await authProvider.checkAuthStatus();
 
     if (!mounted) return;
+
+    final prefs = await SharedPreferences.getInstance();
+    final onboardingCompleted = prefs.getBool('onboarding_completed') ?? false;
 
     String nextRoute;
     if (!onboardingCompleted) {
       nextRoute = AppRoutes.onboardingFlow;
+    } else if (authProvider.isAuthenticated) {
+      // Determine dashboard based on role
+      final role = authProvider.userRole;
+      if (role == 'doctor') {
+        nextRoute = AppRoutes.doctorDashboard;
+      } else if (role == 'nurse') {
+        nextRoute = AppRoutes.nurseDashboard;
+      } else {
+        nextRoute = AppRoutes.patientDashboard;
+      }
     } else {
-      // If authenticated, get user role and navigate to appropriate dashboard
-      // For now, navigate to landing page
       nextRoute = AppRoutes.landing;
     }
 

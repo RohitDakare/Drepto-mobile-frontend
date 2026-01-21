@@ -6,6 +6,7 @@ import '../../widgets/custom_app_bar.dart';
 import './widgets/category_chip_widget.dart';
 import './widgets/filter_bottom_sheet_widget.dart';
 import './widgets/product_card_widget.dart';
+import '../../data/services/api_services.dart';
 
 /// Guest Store Page - Medical product browsing without registration
 ///
@@ -30,7 +31,6 @@ class _GuestStorePageState extends State<GuestStorePage> {
   String _sortBy = 'relevance';
   bool _isLoading = false;
   bool _hasMore = true;
-  int _currentPage = 1;
 
   List<Map<String, dynamic>> _products = [];
   List<Map<String, dynamic>> _filteredProducts = [];
@@ -60,11 +60,29 @@ class _GuestStorePageState extends State<GuestStorePage> {
     super.dispose();
   }
 
-  void _loadInitialProducts() {
-    setState(() {
-      _products = _getMockProducts();
-      _filteredProducts = List.from(_products);
-    });
+  Future<void> _loadInitialProducts() async {
+    setState(() => _isLoading = true);
+    try {
+      final productService = ProductService();
+      final products = await productService.getAllProducts();
+      if (mounted) {
+        setState(() {
+          _products = products.map((p) => p.toJson()).toList();
+          _filteredProducts = List.from(_products);
+          _hasMore = false; // Assuming API returns all products for now
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to load products: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   void _onScroll() {
@@ -77,26 +95,14 @@ class _GuestStorePageState extends State<GuestStorePage> {
   }
 
   Future<void> _loadMoreProducts() async {
+    // API currently returns all products, so no pagination needed yet
     if (_isLoading) return;
-
-    setState(() => _isLoading = true);
-
-    await Future.delayed(const Duration(seconds: 1));
-
-    setState(() {
-      _currentPage++;
-      final newProducts = _getMockProducts(page: _currentPage);
-      _products.addAll(newProducts);
-      _applyFilters();
-      _isLoading = false;
-      if (_currentPage >= 3) _hasMore = false;
-    });
+    return;
   }
 
   Future<void> _onRefresh() async {
     await Future.delayed(const Duration(seconds: 1));
     setState(() {
-      _currentPage = 1;
       _hasMore = true;
       _loadInitialProducts();
     });
@@ -105,17 +111,15 @@ class _GuestStorePageState extends State<GuestStorePage> {
   void _applyFilters() {
     setState(() {
       _filteredProducts = _products.where((product) {
-        final matchesCategory =
-            _selectedCategory == 'All' ||
+        final matchesCategory = _selectedCategory == 'All' ||
             product['category'] == _selectedCategory;
-        final matchesSearch =
-            _searchController.text.isEmpty ||
+        final matchesSearch = _searchController.text.isEmpty ||
             (product['name'] as String).toLowerCase().contains(
-              _searchController.text.toLowerCase(),
-            ) ||
+                  _searchController.text.toLowerCase(),
+                ) ||
             (product['description'] as String).toLowerCase().contains(
-              _searchController.text.toLowerCase(),
-            );
+                  _searchController.text.toLowerCase(),
+                );
         return matchesCategory && matchesSearch;
       }).toList();
 
@@ -159,14 +163,11 @@ class _GuestStorePageState extends State<GuestStorePage> {
         onApplyFilters: (filters) {
           setState(() {
             _filteredProducts = _products.where((product) {
-              final matchesPrice =
-                  product['price'] >= filters['minPrice'] &&
+              final matchesPrice = product['price'] >= filters['minPrice'] &&
                   product['price'] <= filters['maxPrice'];
-              final matchesRating =
-                  filters['minRating'] == null ||
+              final matchesRating = filters['minRating'] == null ||
                   product['rating'] >= filters['minRating'];
-              final matchesBrand =
-                  filters['brands'].isEmpty ||
+              final matchesBrand = filters['brands'].isEmpty ||
                   filters['brands'].contains(product['brand']);
               return matchesPrice && matchesRating && matchesBrand;
             }).toList();
@@ -421,173 +422,6 @@ class _GuestStorePageState extends State<GuestStorePage> {
     );
   }
 
-  List<Map<String, dynamic>> _getMockProducts({int page = 1}) {
-    final baseProducts = [
-      {
-        "id": 1 + ((page - 1) * 10),
-        "name": "Vitamin D3 5000 IU",
-        "description":
-            "High-potency vitamin D supplement for bone health and immune support. Supports calcium absorption and overall wellness.",
-        "price": 24.99,
-        "rating": 4.8,
-        "category": "Vitamins",
-        "brand": "Nature's Best",
-        "image":
-            "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400",
-        "semanticLabel":
-            "White bottle of vitamin D3 supplements with yellow cap on white background",
-        "requiresPrescription": false,
-        "fdaApproved": true,
-      },
-      {
-        "id": 2 + ((page - 1) * 10),
-        "name": "First Aid Kit Complete",
-        "description":
-            "Comprehensive 200-piece first aid kit for home and travel. Includes bandages, antiseptics, and emergency supplies.",
-        "price": 49.99,
-        "rating": 4.9,
-        "category": "First Aid",
-        "brand": "MediCare Plus",
-        "image":
-            "https://images.unsplash.com/photo-1603398938378-e54eab446dde?w=400",
-        "semanticLabel":
-            "Red first aid kit box with white cross symbol and medical supplies visible inside",
-        "requiresPrescription": false,
-        "fdaApproved": true,
-      },
-      {
-        "id": 3 + ((page - 1) * 10),
-        "name": "Blood Pressure Monitor",
-        "description":
-            "Digital automatic blood pressure monitor with large LCD display. Clinically validated for accuracy.",
-        "price": 89.99,
-        "rating": 4.7,
-        "category": "Equipment",
-        "brand": "HealthTech Pro",
-        "image":
-            "https://images.unsplash.com/photo-1615486511484-92e172cc4fe0?w=400",
-        "semanticLabel":
-            "White digital blood pressure monitor with arm cuff and LCD display showing readings",
-        "requiresPrescription": false,
-        "fdaApproved": true,
-      },
-      {
-        "id": 4 + ((page - 1) * 10),
-        "name": "Omega-3 Fish Oil",
-        "description":
-            "Premium omega-3 supplement with EPA and DHA for heart and brain health. Triple-strength formula.",
-        "price": 34.99,
-        "rating": 4.6,
-        "category": "Supplements",
-        "brand": "Ocean Pure",
-        "image":
-            "https://images.unsplash.com/photo-1526336024174-e58f5cdd8e13?w=400",
-        "semanticLabel":
-            "Clear bottle filled with golden omega-3 fish oil softgel capsules on blue background",
-        "requiresPrescription": false,
-        "fdaApproved": true,
-      },
-      {
-        "id": 5 + ((page - 1) * 10),
-        "name": "Digital Thermometer",
-        "description":
-            "Fast-reading digital thermometer with fever alarm. Suitable for oral, rectal, and underarm use.",
-        "price": 12.99,
-        "rating": 4.5,
-        "category": "Equipment",
-        "brand": "TempCheck",
-        "image":
-            "https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?w=400",
-        "semanticLabel":
-            "White digital thermometer with blue display screen showing temperature reading",
-        "requiresPrescription": false,
-        "fdaApproved": true,
-      },
-      {
-        "id": 6 + ((page - 1) * 10),
-        "name": "Probiotic Complex",
-        "description":
-            "Advanced probiotic formula with 50 billion CFU and 10 strains for digestive health and immunity.",
-        "price": 39.99,
-        "rating": 4.8,
-        "category": "Supplements",
-        "brand": "GutHealth Pro",
-        "image":
-            "https://images.unsplash.com/photo-1607619056574-7b8d3ee536b2?w=400",
-        "semanticLabel":
-            "White bottle of probiotic capsules with green label on wooden surface",
-        "requiresPrescription": false,
-        "fdaApproved": true,
-      },
-      {
-        "id": 7 + ((page - 1) * 10),
-        "name": "Hand Sanitizer 16oz",
-        "description":
-            "70% alcohol-based hand sanitizer gel. Kills 99.9% of germs. Moisturizing formula with aloe vera.",
-        "price": 8.99,
-        "rating": 4.4,
-        "category": "Personal Care",
-        "brand": "CleanHands",
-        "image":
-            "https://images.unsplash.com/photo-1584744982491-665216d95f8b?w=400",
-        "semanticLabel":
-            "Clear bottle of hand sanitizer gel with pump dispenser on white background",
-        "requiresPrescription": false,
-        "fdaApproved": true,
-      },
-      {
-        "id": 8 + ((page - 1) * 10),
-        "name": "Multivitamin Daily",
-        "description":
-            "Complete daily multivitamin with 23 essential vitamins and minerals. One-a-day formula for adults.",
-        "price": 19.99,
-        "rating": 4.7,
-        "category": "Vitamins",
-        "brand": "VitaLife",
-        "image":
-            "https://images.unsplash.com/photo-1550572017-4a6e8e8e1e8e?w=400",
-        "semanticLabel":
-            "Orange bottle of multivitamin tablets with colorful vitamin pills scattered around",
-        "requiresPrescription": false,
-        "fdaApproved": true,
-      },
-      {
-        "id": 9 + ((page - 1) * 10),
-        "name": "Pulse Oximeter",
-        "description":
-            "Fingertip pulse oximeter for measuring blood oxygen saturation and pulse rate. LED display.",
-        "price": 29.99,
-        "rating": 4.6,
-        "category": "Equipment",
-        "brand": "OxyCheck",
-        "image":
-            "https://images.unsplash.com/photo-1631549916768-4119b2e5f926?w=400",
-        "semanticLabel":
-            "Blue fingertip pulse oximeter device with LED display showing oxygen levels",
-        "requiresPrescription": false,
-        "fdaApproved": true,
-      },
-      {
-        "id": 10 + ((page - 1) * 10),
-        "name": "Elastic Bandage Wrap",
-        "description":
-            "Medical-grade elastic compression bandage for sprains and strains. 4-inch width, reusable.",
-        "price": 6.99,
-        "rating": 4.3,
-        "category": "First Aid",
-        "brand": "FlexWrap",
-        "image":
-            "https://images.unsplash.com/photo-1603398938378-e54eab446dde?w=400",
-        "semanticLabel":
-            "Beige elastic medical bandage roll with metal clips on white surface",
-        "requiresPrescription": false,
-        "fdaApproved": true,
-      },
-    ];
-
-    return baseProducts;
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -601,8 +435,7 @@ class _GuestStorePageState extends State<GuestStorePage> {
               IconButton(
                 icon: CustomIconWidget(
                   iconName: 'shopping_cart_outlined',
-                  color:
-                      theme.appBarTheme.foregroundColor ??
+                  color: theme.appBarTheme.foregroundColor ??
                       theme.colorScheme.onPrimary,
                   size: 24,
                 ),

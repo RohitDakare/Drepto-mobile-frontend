@@ -161,68 +161,7 @@ class _NurseDashboardState extends State<NurseDashboard>
   }
 
   Widget _buildTasksTab(ThemeData theme) {
-    final List<Map<String, dynamic>> allTasks = [
-      {
-        "id": 1,
-        "patientName": "Robert Johnson",
-        "roomNumber": "302-B",
-        "taskType": "Medication Administration",
-        "priority": "urgent",
-        "time": "09:30 AM",
-        "duration": "15 min",
-        "supplies": ["Insulin pen", "Alcohol swabs", "Glucose meter"],
-        "status": "pending",
-        "notes": "Check blood sugar before administration",
-      },
-      {
-        "id": 2,
-        "patientName": "Emily Davis",
-        "roomNumber": "405-A",
-        "taskType": "Wound Care",
-        "priority": "scheduled",
-        "time": "10:00 AM",
-        "duration": "30 min",
-        "supplies": ["Sterile gauze", "Saline solution", "Medical tape"],
-        "status": "pending",
-        "notes": "Post-surgical wound check",
-      },
-      {
-        "id": 3,
-        "patientName": "Michael Brown",
-        "roomNumber": "201-C",
-        "taskType": "Vital Signs Check",
-        "priority": "completed",
-        "time": "08:00 AM",
-        "duration": "10 min",
-        "supplies": ["BP monitor", "Thermometer", "Pulse oximeter"],
-        "status": "completed",
-        "notes": "All vitals within normal range",
-      },
-      {
-        "id": 4,
-        "patientName": "Sarah Wilson",
-        "roomNumber": "308-D",
-        "taskType": "Patient Education",
-        "priority": "scheduled",
-        "time": "02:00 PM",
-        "duration": "45 min",
-        "supplies": ["Educational materials", "Demonstration kit"],
-        "status": "pending",
-        "notes": "Diabetes management education session",
-      },
-      {
-        "id": 5,
-        "patientName": "James Martinez",
-        "roomNumber": "410-B",
-        "taskType": "IV Medication",
-        "priority": "urgent",
-        "time": "11:00 AM",
-        "duration": "20 min",
-        "supplies": ["IV bag", "IV tubing", "Alcohol prep pads"],
-        "status": "pending",
-        "notes": "Antibiotic infusion - monitor for reactions",
-      },
-    ];
+    final List<Map<String, dynamic>> allTasks = [];
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -421,44 +360,7 @@ class _NurseDashboardState extends State<NurseDashboard>
   }
 
   Widget _buildScheduleTab(ThemeData theme) {
-    final List<Map<String, dynamic>> scheduleData = [
-      {
-        "time": "08:00 AM",
-        "type": "Shift Start",
-        "description": "Morning shift begins",
-        "icon": "work",
-      },
-      {
-        "time": "09:30 AM",
-        "type": "Medication Round",
-        "description": "Morning medication administration",
-        "icon": "medication",
-      },
-      {
-        "time": "11:00 AM",
-        "type": "Patient Assessment",
-        "description": "Routine patient check-ups",
-        "icon": "assignment",
-      },
-      {
-        "time": "12:30 PM",
-        "type": "Break",
-        "description": "Lunch break",
-        "icon": "restaurant",
-      },
-      {
-        "time": "02:00 PM",
-        "type": "Wound Care",
-        "description": "Post-surgical wound dressing",
-        "icon": "healing",
-      },
-      {
-        "time": "04:00 PM",
-        "type": "Shift End",
-        "description": "Evening shift handover",
-        "icon": "exit_to_app",
-      },
-    ];
+    final List<Map<String, dynamic>> scheduleData = [];
 
     return RefreshIndicator(
       onRefresh: () async {
