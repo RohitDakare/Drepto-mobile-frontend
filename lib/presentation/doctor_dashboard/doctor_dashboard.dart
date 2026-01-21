@@ -22,7 +22,6 @@ class DoctorDashboard extends StatefulWidget {
 class _DoctorDashboardState extends State<DoctorDashboard>
     with TickerProviderStateMixin {
   late TabController _tabController;
-  bool _isRefreshing = false;
 
   // Mock doctor data
   final Map<String, dynamic> doctorData = {
@@ -47,9 +46,7 @@ class _DoctorDashboardState extends State<DoctorDashboard>
   }
 
   Future<void> _handleRefresh() async {
-    setState(() => _isRefreshing = true);
     await Future.delayed(const Duration(seconds: 2));
-    setState(() => _isRefreshing = false);
   }
 
   void _showAddAvailabilityDialog() {

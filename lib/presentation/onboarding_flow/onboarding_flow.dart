@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 import './widgets/onboarding_page_widget.dart';
+import '../../core/app_export.dart';
 
 /// Onboarding Flow screen that introduces healthcare app features
 /// through multi-page interactive experience optimized for mobile education
@@ -68,7 +69,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
 
     if (mounted) {
       Navigator.of(context, rootNavigator: true)
-          .pushReplacementNamed('/registration-page');
+          .pushReplacementNamed(AppRoutes.login);
     }
   }
 
