@@ -26,7 +26,7 @@ class _TodayScheduleCardWidgetState extends State<TodayScheduleCardWidget> {
       "chiefComplaint": "Chest pain and shortness of breath",
       "time": "09:00 AM",
       "duration": "30 min",
-      "typeColor": 0xFF2E7D8F,
+      "typeColor": 0xFF007E85,
     },
     {
       "id": 2,
@@ -39,7 +39,7 @@ class _TodayScheduleCardWidgetState extends State<TodayScheduleCardWidget> {
       "chiefComplaint": "Post-surgery checkup",
       "time": "10:00 AM",
       "duration": "20 min",
-      "typeColor": 0xFF4A9BAE,
+      "typeColor": 0xFF007E85,
     },
     {
       "id": 3,
@@ -351,13 +351,13 @@ class _TodayScheduleCardWidgetState extends State<TodayScheduleCardWidget> {
                                       child: Text(
                                         appointment["appointmentType"]
                                             as String,
-                                        style: theme.textTheme.bodySmall
-                                            ?.copyWith(
-                                              color: Color(
-                                                appointment["typeColor"] as int,
-                                              ),
-                                              fontWeight: FontWeight.w500,
-                                            ),
+                                        style:
+                                            theme.textTheme.bodySmall?.copyWith(
+                                          color: Color(
+                                            appointment["typeColor"] as int,
+                                          ),
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                       ),
                                     ),
                                     SizedBox(width: 2.w),
@@ -369,12 +369,11 @@ class _TodayScheduleCardWidgetState extends State<TodayScheduleCardWidget> {
                                     SizedBox(width: 1.w),
                                     Text(
                                       '${appointment["time"]} (${appointment["duration"]})',
-                                      style: theme.textTheme.bodySmall
-                                          ?.copyWith(
-                                            color: theme
-                                                .colorScheme
-                                                .onSurfaceVariant,
-                                          ),
+                                      style:
+                                          theme.textTheme.bodySmall?.copyWith(
+                                        color:
+                                            theme.colorScheme.onSurfaceVariant,
+                                      ),
                                     ),
                                   ],
                                 ),

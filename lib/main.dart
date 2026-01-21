@@ -32,8 +32,7 @@ class MyApp extends StatelessWidget {
         return MaterialApp(
           title: 'drepto_healthcare_app',
           theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
-          themeMode: ThemeMode.system,
+          themeMode: ThemeMode.light,
           debugShowCheckedModeBanner: false,
           routes: AppRoutes.routes,
           initialRoute: AppRoutes.initial,

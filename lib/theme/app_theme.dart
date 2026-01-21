@@ -7,10 +7,10 @@ class AppTheme {
   AppTheme._();
 
   // Primary Colors - Deep teal for medical trust
-  static const Color primaryLight = Color(0xFF2E7D8F);
-  static const Color primaryVariantLight = Color(0xFF4A9BAE);
-  static const Color secondaryLight = Color(0xFF4A9BAE);
-  static const Color secondaryVariantLight = Color(0xFF2E7D8F);
+  static const Color primaryLight = Color(0xFF007E85);
+  static const Color primaryVariantLight = Color(0xFF007E85);
+  static const Color secondaryLight = Color(0xFF007E85);
+  static const Color secondaryVariantLight = Color(0xFF007E85);
 
   // Accent and Background Colors
   static const Color accentLight = Color(0xFFE8F4F6);
@@ -32,10 +32,10 @@ class AppTheme {
   static const Color onErrorLight = Color(0xFFFFFFFF);
 
   // Dark Theme Colors
-  static const Color primaryDark = Color(0xFF4A9BAE);
-  static const Color primaryVariantDark = Color(0xFF2E7D8F);
-  static const Color secondaryDark = Color(0xFF4A9BAE);
-  static const Color secondaryVariantDark = Color(0xFF2E7D8F);
+  static const Color primaryDark = Color(0xFF007E85);
+  static const Color primaryVariantDark = Color(0xFF007E85);
+  static const Color secondaryDark = Color(0xFF007E85);
+  static const Color secondaryVariantDark = Color(0xFF007E85);
   static const Color backgroundDark = Color(0xFF111827);
   static const Color surfaceDark = Color(0xFF1F2937);
   static const Color errorDark = Color(0xFFDC2626);
@@ -46,7 +46,7 @@ class AppTheme {
   static const Color onErrorDark = Color(0xFFFFFFFF);
 
   // Card and dialog colors
-  static const Color cardLight = Color(0xFFE8F4F6);
+  static const Color cardLight = Color(0xFFFFFFFF);
   static const Color cardDark = Color(0xFF1F2937);
   static const Color dialogLight = Color(0xFFFFFFFF);
   static const Color dialogDark = Color(0xFF1F2937);
@@ -115,26 +115,27 @@ class AppTheme {
     ),
     cardTheme: CardThemeData(
       color: cardLight,
-      elevation: 2.0,
-      shadowColor: shadowLight,
+      elevation: 0.5,
+      shadowColor: shadowLight.withValues(alpha: 0.1),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12.0),
+        borderRadius: BorderRadius.circular(16.0),
+        side: BorderSide(color: dividerLight.withValues(alpha: 0.5), width: 1),
       ),
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
     ),
     bottomNavigationBarTheme: BottomNavigationBarThemeData(
       backgroundColor: surfaceLight,
       selectedItemColor: primaryLight,
-      unselectedItemColor: textMediumEmphasisLight,
+      unselectedItemColor: const Color(0xFF94A3B8), // slate-400
       type: BottomNavigationBarType.fixed,
-      elevation: 8.0,
+      elevation: 0.0,
       selectedLabelStyle: GoogleFonts.inter(
         fontSize: 12,
-        fontWeight: FontWeight.w500,
+        fontWeight: FontWeight.w600,
       ),
       unselectedLabelStyle: GoogleFonts.inter(
         fontSize: 12,
-        fontWeight: FontWeight.w400,
+        fontWeight: FontWeight.w500,
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
@@ -192,27 +193,28 @@ class AppTheme {
     ),
     textTheme: _buildTextTheme(isLight: true),
     inputDecorationTheme: InputDecorationThemeData(
-      fillColor: surfaceLight,
+      fillColor:
+          const Color(0xFFF8FAFC), // Very light gray-blue for a premium feel
       filled: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8.0),
-        borderSide: const BorderSide(color: dividerLight, width: 1),
+        borderRadius: BorderRadius.circular(12.0),
+        borderSide: BorderSide.none,
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8.0),
-        borderSide: const BorderSide(color: dividerLight, width: 1),
+        borderRadius: BorderRadius.circular(12.0),
+        borderSide: BorderSide.none,
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8.0),
+        borderRadius: BorderRadius.circular(12.0),
         borderSide: const BorderSide(color: primaryLight, width: 2),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8.0),
+        borderRadius: BorderRadius.circular(12.0),
         borderSide: const BorderSide(color: errorLight, width: 1),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8.0),
+        borderRadius: BorderRadius.circular(12.0),
         borderSide: const BorderSide(color: errorLight, width: 2),
       ),
       labelStyle: GoogleFonts.inter(
@@ -325,7 +327,8 @@ class AppTheme {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16.0)),
       ),
-    ), dialogTheme: DialogThemeData(backgroundColor: dialogLight),
+    ),
+    dialogTheme: DialogThemeData(backgroundColor: dialogLight),
   );
 
   /// Dark theme - Clinical Minimalism optimized for night viewing
@@ -585,7 +588,8 @@ class AppTheme {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16.0)),
       ),
-    ), dialogTheme: DialogThemeData(backgroundColor: dialogDark),
+    ),
+    dialogTheme: DialogThemeData(backgroundColor: dialogDark),
   );
 
   /// Helper method to build text theme based on brightness

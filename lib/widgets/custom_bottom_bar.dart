@@ -37,7 +37,6 @@ class CustomBottomBar extends StatelessWidget {
       currentIndex: currentIndex,
       onTap: onTap,
       type: BottomNavigationBarType.fixed,
-      elevation: 8.0,
       items: const [
         BottomNavigationBarItem(
           icon: Icon(Icons.dashboard_outlined),
