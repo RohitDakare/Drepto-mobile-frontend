@@ -36,14 +36,9 @@ class _GuestStorePageState extends State<GuestStorePage> {
   List<Map<String, dynamic>> _filteredProducts = [];
   final List<Map<String, dynamic>> _guestCart = [];
 
+  // TODO: Fetch categories from a service
   final List<String> _categories = [
     'All',
-    'Vitamins',
-    'First Aid',
-    'Prescription',
-    'Equipment',
-    'Personal Care',
-    'Supplements',
   ];
 
   @override
@@ -428,7 +423,7 @@ class _GuestStorePageState extends State<GuestStorePage> {
 
     return Scaffold(
       appBar: CustomAppBar(
-        title: 'Medical Store',
+        title: 'Drepto Pharmacy',
         actions: [
           Stack(
             children: [

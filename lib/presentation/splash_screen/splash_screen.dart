@@ -79,7 +79,9 @@ class _SplashScreenState extends State<SplashScreen>
       nextRoute = AppRoutes.landing;
     }
 
-    Navigator.of(context).pushReplacementNamed(nextRoute);
+    if (mounted) {
+      Navigator.of(context).pushReplacementNamed(nextRoute);
+    }
   }
 
   @override

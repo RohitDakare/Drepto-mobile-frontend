@@ -12,23 +12,24 @@ class QuickStatsWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    // TODO: Replace with actual data from a provider
     final List<Map<String, dynamic>> stats = [
       {
         "icon": "event",
         "label": "Today's Appointments",
-        "value": "8",
+        "value": "...",
         "color": theme.colorScheme.onPrimary,
       },
       {
         "icon": "pending_actions",
         "label": "Pending Requests",
-        "value": "3",
+        "value": "...",
         "color": theme.colorScheme.onPrimary,
       },
       {
         "icon": "message",
         "label": "Patient Messages",
-        "value": "12",
+        "value": "...",
         "color": theme.colorScheme.onPrimary,
       },
     ];

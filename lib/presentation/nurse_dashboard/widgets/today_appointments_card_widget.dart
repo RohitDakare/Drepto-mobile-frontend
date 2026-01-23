@@ -5,48 +5,63 @@ import '../../../core/app_export.dart';
 import '../../../widgets/custom_icon_widget.dart';
 
 /// Today's appointments card widget with time-sensitive medication alerts
-class TodayAppointmentsCardWidget extends StatelessWidget {
+class TodayAppointmentsCardWidget extends StatefulWidget {
   const TodayAppointmentsCardWidget({super.key});
+
+  @override
+  State<TodayAppointmentsCardWidget> createState() =>
+      _TodayAppointmentsCardWidgetState();
+}
+
+class _TodayAppointmentsCardWidgetState
+    extends State<TodayAppointmentsCardWidget> {
+  // TODO: Fetch today's appointments from a service
+  final List<Map<String, dynamic>> _todayAppointments = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchTodayAppointments();
+  }
+
+  Future<void> _fetchTodayAppointments() async {
+    // Simulate network delay
+    await Future.delayed(const Duration(seconds: 1));
+    if (mounted) {
+      setState(() {
+        // _todayAppointments.addAll([
+        //   {
+        //     "id": 1,
+        //     "type": "Medication Administration",
+        //     "patientName": "Robert Johnson",
+        //     "time": "09:30 AM",
+        //     "duration": "15 min",
+        //     "priority": "urgent",
+        //     "countdown": "30 min",
+        //     "medication": "Insulin injection",
+        //     "dosage": "10 units",
+        //   },
+        //   {
+        //     "id": 2,
+        //     "type": "Wound Care",
+        //     "patientName": "Emily Davis",
+        //     "time": "10:00 AM",
+        //     "duration": "30 min",
+        //     "priority": "scheduled",
+        //     "countdown": "1 hour",
+        //     "medication": null,
+        //     "dosage": null,
+        //   },
+        // ]);
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
-    final List<Map<String, dynamic>> todayAppointments = [
-      {
-        "id": 1,
-        "type": "Medication Administration",
-        "patientName": "Robert Johnson",
-        "time": "09:30 AM",
-        "duration": "15 min",
-        "priority": "urgent",
-        "countdown": "30 min",
-        "medication": "Insulin injection",
-        "dosage": "10 units",
-      },
-      {
-        "id": 2,
-        "type": "Wound Care",
-        "patientName": "Emily Davis",
-        "time": "10:00 AM",
-        "duration": "30 min",
-        "priority": "scheduled",
-        "countdown": "1 hour",
-        "medication": null,
-        "dosage": null,
-      },
-      {
-        "id": 3,
-        "type": "Patient Education",
-        "patientName": "Sarah Wilson",
-        "time": "02:00 PM",
-        "duration": "45 min",
-        "priority": "scheduled",
-        "countdown": "5 hours",
-        "medication": null,
-        "dosage": null,
-      },
-    ];
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 4.w),
@@ -62,20 +77,33 @@ class TodayAppointmentsCardWidget extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              TextButton(onPressed: () {}, child: Text('View All')),
+              TextButton(onPressed: () {}, child: const Text('View All')),
             ],
           ),
           SizedBox(height: 1.h),
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: todayAppointments.length,
-            separatorBuilder: (context, index) => SizedBox(height: 2.h),
-            itemBuilder: (context, index) {
-              final appointment = todayAppointments[index];
-              return _buildAppointmentCard(appointment, theme);
-            },
-          ),
+          if (_isLoading)
+            const Center(child: CircularProgressIndicator())
+          else if (_todayAppointments.isEmpty)
+            Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 4.h),
+                child: Text(
+                  'No appointments for today.',
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
+            )
+          else
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: _todayAppointments.length,
+              separatorBuilder: (context, index) => SizedBox(height: 2.h),
+              itemBuilder: (context, index) {
+                final appointment = _todayAppointments[index];
+                return _buildAppointmentCard(appointment, theme);
+              },
+            ),
         ],
       ),
     );
@@ -85,9 +113,8 @@ class TodayAppointmentsCardWidget extends StatelessWidget {
     Map<String, dynamic> appointment,
     ThemeData theme,
   ) {
-    Color priorityColor = appointment["priority"] == "urgent"
-        ? Colors.red
-        : Colors.orange;
+    Color priorityColor =
+        appointment["priority"] == "urgent" ? Colors.red : Colors.orange;
 
     return GestureDetector(
       onLongPress: () {},

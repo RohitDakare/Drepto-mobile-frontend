@@ -13,17 +13,15 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
+  final _identifierController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isPasswordVisible = false;
   bool _isLoading = false;
   String _selectedRole = 'Patient';
 
-  final List<String> _roles = ['Patient', 'Doctor', 'Nurse'];
-
   @override
   void dispose() {
-    _emailController.dispose();
+    _identifierController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -35,7 +33,7 @@ class _LoginPageState extends State<LoginPage> {
 
     try {
       await context.read<AuthProvider>().login(
-            email: _emailController.text,
+            identifier: _identifierController.text,
             password: _passwordController.text,
             role: _selectedRole,
           );
@@ -85,30 +83,60 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    // Mimic AuthPage.tsx background decoration if possible, or keep simple
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
+      // Add Back Button
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
+      extendBodyBehindAppBar: true,
       body: SafeArea(
         child: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 4.h),
+            padding: EdgeInsets.symmetric(horizontal: 6.w),
             child: Form(
               key: _formKey,
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(height: 4.h),
+                  SizedBox(height: 8.h),
                   _buildHeader(theme),
-                  SizedBox(height: 6.h),
-                  _buildFormFields(theme),
-                  SizedBox(height: 2.h),
-                  _buildForgotPassword(theme),
-                  _buildRoleSelector(theme),
                   SizedBox(height: 4.h),
-                  _buildLoginButton(theme),
+                  // Card-like container to match website's white box
+                  Container(
+                    padding: EdgeInsets.all(4.w),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surface,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: [
+                        BoxShadow(
+                          color:
+                              theme.colorScheme.primary.withValues(alpha: 0.05),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                      border: Border.all(
+                          color:
+                              theme.colorScheme.outline.withValues(alpha: 0.1)),
+                    ),
+                    child: Column(
+                      children: [
+                        _buildFormFields(theme),
+                        SizedBox(height: 2.h),
+                        _buildForgotPassword(theme),
+                        SizedBox(height: 4.h),
+                        _buildLoginButton(theme),
+                      ],
+                    ),
+                  ),
                   SizedBox(height: 4.h),
-                  _buildSocialLogin(theme),
-                  SizedBox(height: 6.h),
                   _buildRegisterLink(theme),
                 ],
               ),
@@ -121,33 +149,36 @@ class _LoginPageState extends State<LoginPage> {
 
   Widget _buildHeader(ThemeData theme) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Logo Placeholder
         Container(
           padding: EdgeInsets.all(3.w),
           decoration: BoxDecoration(
-            color: theme.colorScheme.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(12),
+            color: theme.colorScheme.surface,
+            shape: BoxShape.circle,
+            boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 10)],
           ),
           child: CustomIconWidget(
             iconName: 'medical_services',
             color: theme.colorScheme.primary,
-            size: 32,
+            size: 40,
           ),
         ),
-        SizedBox(height: 3.h),
+        SizedBox(height: 2.h),
         Text(
-          'Welcome Back',
-          style: theme.textTheme.headlineLarge?.copyWith(
-            fontWeight: FontWeight.w700,
+          'Quality Healthcare,',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.bold,
             color: theme.colorScheme.onSurface,
           ),
         ),
-        SizedBox(height: 1.h),
         Text(
-          'Sign in to continue your healthcare journey',
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+          'Anytime, Anywhere.',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.bold,
+            color: theme.colorScheme.primary,
           ),
         ),
       ],
@@ -155,13 +186,18 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Widget _buildFormFields(ThemeData theme) {
+    const label = 'Email or Phone';
+    const hint = 'Enter your email or phone';
+
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Text(label, style: theme.textTheme.labelMedium),
+        SizedBox(height: 1.h),
         TextFormField(
-          controller: _emailController,
+          controller: _identifierController,
           decoration: InputDecoration(
-            labelText: 'Email Address',
-            hintText: 'Enter your email',
+            hintText: hint,
             prefixIcon: Padding(
               padding: EdgeInsets.all(3.w),
               child: CustomIconWidget(
@@ -170,24 +206,26 @@ class _LoginPageState extends State<LoginPage> {
                 size: 20,
               ),
             ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                    color: theme.colorScheme.outline.withValues(alpha: 0.3))),
           ),
-          keyboardType: TextInputType.emailAddress,
           textInputAction: TextInputAction.next,
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return 'Please enter your email';
-            }
-            if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
-              return 'Please enter a valid email';
+              return 'Please enter your $label';
             }
             return null;
           },
         ),
         SizedBox(height: 2.5.h),
+        Text('Password', style: theme.textTheme.labelMedium),
+        SizedBox(height: 1.h),
         TextFormField(
           controller: _passwordController,
           decoration: InputDecoration(
-            labelText: 'Password',
             hintText: 'Enter your password',
             prefixIcon: Padding(
               padding: EdgeInsets.all(3.w),
@@ -207,15 +245,17 @@ class _LoginPageState extends State<LoginPage> {
                 setState(() => _isPasswordVisible = !_isPasswordVisible);
               },
             ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                    color: theme.colorScheme.outline.withValues(alpha: 0.3))),
           ),
           obscureText: !_isPasswordVisible,
           textInputAction: TextInputAction.done,
           validator: (value) {
             if (value == null || value.isEmpty) {
               return 'Please enter your password';
-            }
-            if (value.length < 6) {
-              return 'Password must be at least 6 characters';
             }
             return null;
           },
@@ -232,11 +272,6 @@ class _LoginPageState extends State<LoginPage> {
         onPressed: () {
           // TODO: Implement forgot password
         },
-        style: TextButton.styleFrom(
-          padding: EdgeInsets.zero,
-          minimumSize: Size.zero,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
         child: Text(
           'Forgot Password?',
           style: theme.textTheme.bodyMedium?.copyWith(
@@ -248,74 +283,10 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  Widget _buildRoleSelector(ThemeData theme) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Login as',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: theme.colorScheme.onSurface,
-          ),
-        ),
-        SizedBox(height: 1.5.h),
-        Row(
-          children: _roles.map((role) {
-            bool isSelected = _selectedRole == role;
-            return Expanded(
-              child: GestureDetector(
-                onTap: () => setState(() => _selectedRole = role),
-                child: Container(
-                  margin: EdgeInsets.only(
-                    right: role != _roles.last ? 2.w : 0,
-                  ),
-                  padding: EdgeInsets.symmetric(vertical: 1.5.h),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? theme.colorScheme.primary
-                        : theme.colorScheme.surface,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: isSelected
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.outline.withOpacity(0.3),
-                    ),
-                    boxShadow: isSelected
-                        ? [
-                            BoxShadow(
-                              color: theme.colorScheme.primary.withOpacity(0.3),
-                              blurRadius: 8,
-                              offset: const Offset(0, 4),
-                            )
-                          ]
-                        : null,
-                  ),
-                  child: Center(
-                    child: Text(
-                      role,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: isSelected
-                            ? theme.colorScheme.onPrimary
-                            : theme.colorScheme.onSurface,
-                        fontWeight:
-                            isSelected ? FontWeight.bold : FontWeight.normal,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }).toList(),
-        ),
-      ],
-    );
-  }
-
   Widget _buildLoginButton(ThemeData theme) {
     return SizedBox(
       width: double.infinity,
-      height: 6.5.h,
+      height: 6.h,
       child: ElevatedButton(
         onPressed: _isLoading ? null : _handleLogin,
         style: ElevatedButton.styleFrom(
@@ -347,67 +318,6 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  Widget _buildSocialLogin(ThemeData theme) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-                child: Divider(
-                    color: theme.colorScheme.outline.withValues(alpha: 0.5))),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 4.w),
-              child: Text(
-                'Or continue with',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-            Expanded(
-                child: Divider(
-                    color: theme.colorScheme.outline.withValues(alpha: 0.5))),
-          ],
-        ),
-        SizedBox(height: 3.h),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _buildSocialIcon(theme, 'facebook', 'Facebook'),
-            SizedBox(width: 6.w),
-            _buildSocialIcon(theme, 'google', 'Google'),
-            SizedBox(width: 6.w),
-            _buildSocialIcon(theme, 'apple', 'Apple'),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSocialIcon(ThemeData theme, String iconName, String label) {
-    return Container(
-      padding: EdgeInsets.all(3.w),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border:
-            Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.2)),
-        boxShadow: [
-          BoxShadow(
-            color: theme.colorScheme.shadow.withValues(alpha: 0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: CustomIconWidget(
-        iconName: iconName,
-        color: theme.colorScheme.onSurface,
-        size: 24,
-      ),
-    );
-  }
-
   Widget _buildRegisterLink(ThemeData theme) {
     return Center(
       child: TextButton(
@@ -423,7 +333,7 @@ class _LoginPageState extends State<LoginPage> {
             children: [
               const TextSpan(text: "Don't have an account? "),
               TextSpan(
-                text: 'Register Now',
+                text: 'Sign Up',
                 style: TextStyle(
                   color: theme.colorScheme.primary,
                   fontWeight: FontWeight.w700,

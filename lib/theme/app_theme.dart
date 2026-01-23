@@ -9,11 +9,11 @@ class AppTheme {
   // Primary Colors - Deep teal for medical trust
   static const Color primaryLight = Color(0xFF007E85);
   static const Color primaryVariantLight = Color(0xFF007E85);
-  static const Color secondaryLight = Color(0xFF007E85);
-  static const Color secondaryVariantLight = Color(0xFF007E85);
+  static const Color secondaryLight = Color(0xFF10B981);
+  static const Color secondaryVariantLight = Color(0xFF059669); // darker green
 
   // Accent and Background Colors
-  static const Color accentLight = Color(0xFFE8F4F6);
+  static const Color accentLight = Color(0xFFF472B6);
   static const Color backgroundLight = Color(0xFFFFFFFF);
   static const Color surfaceLight = Color(0xFFFFFFFF);
 
@@ -67,6 +67,20 @@ class AppTheme {
   static const Color textHighEmphasisDark = Color(0xFFFFFFFF);
   static const Color textMediumEmphasisDark = Color(0xFF9CA3AF);
   static const Color textDisabledDark = Color(0xFF6B7280);
+
+  // Animation Durations
+  static const Duration fadeInUpDuration = Duration(milliseconds: 800);
+  static const Duration fadeInDownDuration = Duration(milliseconds: 800);
+  static const Duration slideInLeftDuration = Duration(milliseconds: 800);
+  static const Duration zoomInDuration = Duration(milliseconds: 500);
+  static const Duration pulseSlowDuration = Duration(seconds: 3);
+
+  // Animation Curves
+  static const Curve fadeInUpCurve = Curves.easeOut;
+  static const Curve fadeInDownCurve = Curves.easeOut;
+  static const Curve slideInLeftCurve = Curves.easeOut;
+  static const Curve zoomInCurve = Curves.easeOut;
+  static const Curve pulseSlowCurve = Curves.easeInOut;
 
   /// Light theme - Clinical Minimalism with Therapeutic Precision palette
   static ThemeData lightTheme = ThemeData(

@@ -28,18 +28,19 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> login(
-      {required String email,
+      {required String identifier,
       required String password,
       required String role}) async {
     _isLoading = true;
     notifyListeners();
     try {
       if (role == 'Patient') {
-        await _authService.loginPatient(email: email, password: password);
+        await _authService.loginPatient(
+            identifier: identifier, password: password);
       } else if (role == 'Doctor') {
-        await _authService.loginDoctor(email: email, password: password);
+        await _authService.loginDoctor(email: identifier, password: password);
       } else if (role == 'Nurse') {
-        await _authService.loginNurse(email: email, password: password);
+        await _authService.loginNurse(email: identifier, password: password);
       }
       await checkAuthStatus();
     } catch (e) {

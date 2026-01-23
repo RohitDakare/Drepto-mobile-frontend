@@ -15,11 +15,31 @@ class TimeSlotManagementCardWidget extends StatefulWidget {
 
 class _TimeSlotManagementCardWidgetState
     extends State<TimeSlotManagementCardWidget> {
-  final Map<String, bool> timeSlots = {
-    "Morning (9:00 AM - 12:00 PM)": true,
-    "Afternoon (1:00 PM - 5:00 PM)": true,
-    "Evening (5:00 PM - 8:00 PM)": false,
-  };
+  // TODO: Fetch time slots from a service
+  final Map<String, bool> timeSlots = {};
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchTimeSlots();
+  }
+
+  Future<void> _fetchTimeSlots() async {
+    // Simulate network delay
+    await Future.delayed(const Duration(seconds: 1));
+    if (mounted) {
+      setState(() {
+        // In a real app, you would fetch this from an API
+        timeSlots.addAll({
+          "Morning (9:00 AM - 12:00 PM)": true,
+          "Afternoon (1:00 PM - 5:00 PM)": true,
+          "Evening (5:00 PM - 8:00 PM)": false,
+        });
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,91 +70,95 @@ class _TimeSlotManagementCardWidgetState
               ],
             ),
             SizedBox(height: 2.h),
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: timeSlots.length,
-              separatorBuilder: (context, index) => SizedBox(height: 1.h),
-              itemBuilder: (context, index) {
-                final entry = timeSlots.entries.elementAt(index);
-                return Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 3.w,
-                    vertical: 1.5.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surface,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: entry.value
-                          ? theme.colorScheme.primary.withValues(alpha: 0.3)
-                          : theme.colorScheme.outline.withValues(alpha: 0.2),
+            if (_isLoading)
+              const Center(child: CircularProgressIndicator())
+            else
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: timeSlots.length,
+                separatorBuilder: (context, index) => SizedBox(height: 1.h),
+                itemBuilder: (context, index) {
+                  final entry = timeSlots.entries.elementAt(index);
+                  return Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 3.w,
+                      vertical: 1.5.h,
                     ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: EdgeInsets.all(2.w),
-                        decoration: BoxDecoration(
-                          color: entry.value
-                              ? theme.colorScheme.primary.withValues(alpha: 0.1)
-                              : theme.colorScheme.onSurfaceVariant.withValues(
-                                  alpha: 0.1,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: entry.value
+                            ? theme.colorScheme.primary.withValues(alpha: 0.3)
+                            : theme.colorScheme.outline.withValues(alpha: 0.2),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(2.w),
+                          decoration: BoxDecoration(
+                            color: entry.value
+                                ? theme.colorScheme.primary
+                                    .withValues(alpha: 0.1)
+                                : theme.colorScheme.onSurfaceVariant.withValues(
+                                    alpha: 0.1,
+                                  ),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: CustomIconWidget(
+                            iconName: entry.value ? 'check_circle' : 'cancel',
+                            color: entry.value
+                                ? theme.colorScheme.primary
+                                : theme.colorScheme.onSurfaceVariant,
+                            size: 24,
+                          ),
+                        ),
+                        SizedBox(width: 3.w),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                entry.key.split(' (')[0],
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w600,
                                 ),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: CustomIconWidget(
-                          iconName: entry.value ? 'check_circle' : 'cancel',
-                          color: entry.value
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.onSurfaceVariant,
-                          size: 24,
-                        ),
-                      ),
-                      SizedBox(width: 3.w),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              entry.key.split(' (')[0],
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w600,
                               ),
-                            ),
-                            SizedBox(height: 0.5.h),
-                            Text(
-                              entry.key.split(' (')[1].replaceAll(')', ''),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
+                              SizedBox(height: 0.5.h),
+                              Text(
+                                entry.key.split(' (')[1].replaceAll(')', ''),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                      Switch(
-                        value: entry.value,
-                        onChanged: (value) {
-                          setState(() {
-                            timeSlots[entry.key] = value;
-                          });
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                value
-                                    ? '${entry.key.split(' (')[0]} availability enabled'
-                                    : '${entry.key.split(' (')[0]} availability disabled',
+                        Switch(
+                          value: entry.value,
+                          onChanged: (value) {
+                            setState(() {
+                              timeSlots[entry.key] = value;
+                            });
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  value
+                                      ? '${entry.key.split(' (')[0]} availability enabled'
+                                      : '${entry.key.split(' (')[0]} availability disabled',
+                                ),
+                                duration: const Duration(seconds: 2),
                               ),
-                              duration: const Duration(seconds: 2),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
             SizedBox(height: 2.h),
             SizedBox(
               width: double.infinity,

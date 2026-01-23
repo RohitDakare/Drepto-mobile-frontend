@@ -28,7 +28,10 @@ class _RegistrationPageState extends State<RegistrationPage> {
   final _confirmPasswordController = TextEditingController();
   final _licenseController = TextEditingController();
 
+  final _ageController = TextEditingController();
+
   String? _selectedRole;
+  String? _selectedGender;
   bool _isPasswordVisible = false;
   bool _isConfirmPasswordVisible = false;
   bool _termsAccepted = false;
@@ -42,13 +45,15 @@ class _RegistrationPageState extends State<RegistrationPage> {
     _phoneController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+
     _licenseController.dispose();
+    _ageController.dispose();
     super.dispose();
   }
 
   double _calculateProgress() {
     int filledFields = 0;
-    const totalFields = 7;
+    const totalFields = 9; // Added Age and Gender
 
     if (_nameController.text.isNotEmpty) filledFields++;
     if (_emailController.text.isNotEmpty && _isEmailValid) filledFields++;
@@ -57,6 +62,8 @@ class _RegistrationPageState extends State<RegistrationPage> {
         _calculatePasswordStrength(_passwordController.text) >= 3) {
       filledFields++;
     }
+    if (_ageController.text.isNotEmpty) filledFields++;
+    if (_selectedGender != null) filledFields++;
     if (_confirmPasswordController.text.isNotEmpty &&
         _passwordController.text == _confirmPasswordController.text) {
       filledFields++;
@@ -81,6 +88,8 @@ class _RegistrationPageState extends State<RegistrationPage> {
     return _nameController.text.isNotEmpty &&
         _isEmailValid &&
         _phoneController.text.length >= 10 &&
+        _ageController.text.isNotEmpty &&
+        _selectedGender != null &&
         _calculatePasswordStrength(_passwordController.text) >= 3 &&
         _passwordController.text == _confirmPasswordController.text &&
         _selectedRole != null &&
@@ -120,8 +129,8 @@ class _RegistrationPageState extends State<RegistrationPage> {
       'email': _emailController.text,
       'mobileNumber': _phoneController.text,
       'password': _passwordController.text,
-      'age': 30, // Default age
-      'gender': 'male', // Default gender
+      'age': int.tryParse(_ageController.text) ?? 0,
+      'gender': _selectedGender,
     };
 
     if (_selectedRole == 'Doctor') {
@@ -313,6 +322,72 @@ class _RegistrationPageState extends State<RegistrationPage> {
                       return null;
                     },
                     onChanged: (_) => setState(() {}),
+                  ),
+                  SizedBox(height: 2.h),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: _ageController,
+                          decoration: InputDecoration(
+                            labelText: 'Age',
+                            hintText: 'Age',
+                            prefixIcon: Padding(
+                              padding: EdgeInsets.all(3.w),
+                              child: CustomIconWidget(
+                                iconName: 'calendar_today',
+                                color: theme.colorScheme.primary,
+                                size: 20,
+                              ),
+                            ),
+                          ),
+                          keyboardType: TextInputType.number,
+                          textInputAction: TextInputAction.next,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Required';
+                            }
+                            if (int.tryParse(value) == null) {
+                              return 'Invalid';
+                            }
+                            return null;
+                          },
+                          onChanged: (_) => setState(() {}),
+                        ),
+                      ),
+                      SizedBox(width: 4.w),
+                      Expanded(
+                        flex: 2,
+                        child: DropdownButtonFormField<String>(
+                          value: _selectedGender,
+                          decoration: InputDecoration(
+                            labelText: 'Gender',
+                            prefixIcon: Padding(
+                              padding: EdgeInsets.all(3.w),
+                              child: CustomIconWidget(
+                                iconName: 'wc',
+                                color: theme.colorScheme.primary,
+                                size: 20,
+                              ),
+                            ),
+                          ),
+                          items: ['Male', 'Female', 'Other']
+                              .map((gender) => DropdownMenuItem(
+                                    value: gender,
+                                    child: Text(gender),
+                                  ))
+                              .toList(),
+                          onChanged: (value) {
+                            setState(() {
+                              _selectedGender = value;
+                            });
+                          },
+                          validator: (value) =>
+                              value == null ? 'Required' : null,
+                        ),
+                      ),
+                    ],
                   ),
                   SizedBox(height: 3.h),
                   Text(

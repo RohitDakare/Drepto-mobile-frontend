@@ -8,6 +8,8 @@ import './widgets/patient_request_card_widget.dart';
 import './widgets/quick_stats_widget.dart';
 import './widgets/time_slot_management_card_widget.dart';
 import './widgets/today_schedule_card_widget.dart';
+import './tabs/schedule_tab.dart';
+import './tabs/patients_tab.dart';
 
 /// Doctor Dashboard Screen
 /// Provides comprehensive appointment management and patient interaction tools
@@ -23,19 +25,30 @@ class _DoctorDashboardState extends State<DoctorDashboard>
     with TickerProviderStateMixin {
   late TabController _tabController;
 
-  final Map<String, dynamic> doctorData = {
-    "name": "Dr. Sarah Mitchell",
-    "specialty": "Cardiologist",
-    "profileImage":
-        "https://img.rocket.new/generatedImages/rocket_gen_img_153690174-1763293874637.png",
-    "semanticLabel":
-        "Professional headshot of a woman with shoulder-length brown hair wearing a white medical coat"
-  };
+  late Map<String, dynamic> doctorData;
+  bool isLoading = true;
+  String? errorMessage;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
+    _fetchDoctorData();
+  }
+
+  Future<void> _fetchDoctorData() async {
+    try {
+      final response = await ApiClient().fetchDoctorData();
+      setState(() {
+        doctorData = response.data;
+        isLoading = false;
+      });
+    } catch (error) {
+      setState(() {
+        errorMessage = 'Failed to load doctor data';
+        isLoading = false;
+      });
+    }
   }
 
   @override
@@ -74,6 +87,20 @@ class _DoctorDashboardState extends State<DoctorDashboard>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final currentDate = DateFormat('EEEE, MMMM d, yyyy').format(DateTime.now());
+
+    if (isLoading) {
+      return Scaffold(
+        appBar: CustomAppBar(title: 'Doctor Dashboard'),
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (errorMessage != null) {
+      return Scaffold(
+        appBar: CustomAppBar(title: 'Doctor Dashboard'),
+        body: Center(child: Text(errorMessage!)),
+      );
+    }
 
     return Scaffold(
       appBar: CustomAppBar(
@@ -234,57 +261,11 @@ class _DoctorDashboardState extends State<DoctorDashboard>
   }
 
   Widget _buildScheduleTab(ThemeData theme) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          CustomIconWidget(
-            iconName: 'calendar_today',
-            color: theme.colorScheme.primary,
-            size: 64,
-          ),
-          SizedBox(height: 2.h),
-          Text(
-            'Schedule View',
-            style: theme.textTheme.titleLarge,
-          ),
-          SizedBox(height: 1.h),
-          Text(
-            'Full schedule management coming soon',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
-    );
+    return const DoctorScheduleTab();
   }
 
   Widget _buildPatientsTab(ThemeData theme) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          CustomIconWidget(
-            iconName: 'people',
-            color: theme.colorScheme.primary,
-            size: 64,
-          ),
-          SizedBox(height: 2.h),
-          Text(
-            'Patient Records',
-            style: theme.textTheme.titleLarge,
-          ),
-          SizedBox(height: 1.h),
-          Text(
-            'Patient management system coming soon',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
-    );
+    return const DoctorPatientsTab();
   }
 
   Widget _buildProfileTab(ThemeData theme) {

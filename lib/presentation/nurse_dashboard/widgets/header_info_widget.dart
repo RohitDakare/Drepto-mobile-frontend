@@ -11,6 +11,13 @@ class HeaderInfoWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // TODO: Fetch data from a provider
+    final nurseName = "Loading...";
+    final department = "Loading...";
+    final shift = "Loading...";
+    final assignedPatients = "...";
+    final completedTasks = "...";
+    final pendingAppointments = "...";
 
     return Container(
       width: double.infinity,
@@ -36,7 +43,7 @@ class HeaderInfoWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Jennifer Martinez, RN',
+                      nurseName,
                       style: theme.textTheme.titleLarge?.copyWith(
                         color: theme.colorScheme.onPrimary,
                         fontWeight: FontWeight.w600,
@@ -45,7 +52,7 @@ class HeaderInfoWidget extends StatelessWidget {
                     ),
                     SizedBox(height: 0.5.h),
                     Text(
-                      'Emergency Department',
+                      department,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onPrimary.withValues(
                           alpha: 0.9,
@@ -65,7 +72,7 @@ class HeaderInfoWidget extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        'Day Shift: 7:00 AM - 3:00 PM',
+                        shift,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: theme.colorScheme.onPrimary,
                           fontWeight: FontWeight.w500,
@@ -95,7 +102,7 @@ class HeaderInfoWidget extends StatelessWidget {
                 child: _buildCounterCard(
                   theme,
                   'local_hospital',
-                  '8',
+                  assignedPatients,
                   'Assigned\nPatients',
                 ),
               ),
@@ -104,7 +111,7 @@ class HeaderInfoWidget extends StatelessWidget {
                 child: _buildCounterCard(
                   theme,
                   'check_circle',
-                  '12',
+                  completedTasks,
                   'Completed\nTasks',
                 ),
               ),
@@ -113,7 +120,7 @@ class HeaderInfoWidget extends StatelessWidget {
                 child: _buildCounterCard(
                   theme,
                   'pending_actions',
-                  '5',
+                  pendingAppointments,
                   'Pending\nAppointments',
                 ),
               ),

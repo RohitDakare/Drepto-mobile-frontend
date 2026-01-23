@@ -45,16 +45,32 @@ class AuthService {
 
   /// Login patient user
   Future<Map<String, dynamic>> loginPatient({
-    required String email,
+    required String identifier,
     required String password,
   }) async {
     try {
+      // Check if identifier is an email (contains @)
+      final isEmail = identifier.contains('@');
+
+      final Map<String, dynamic> data = {
+        'password': password,
+      };
+
+      if (isEmail) {
+        data['email'] = identifier;
+      } else {
+        // Parse as mobile number - must be a valid integer
+        final mobileNumber =
+            int.tryParse(identifier.replaceAll(RegExp(r'[^\d]'), ''));
+        if (mobileNumber == null) {
+          throw Exception('Invalid mobile number format');
+        }
+        data['mobileNumber'] = mobileNumber;
+      }
+
       final response = await _apiClient.post(
         ApiConstants.userLogin,
-        data: {
-          'email': email,
-          'password': password,
-        },
+        data: data,
       );
 
       if (response.data['token'] != null) {

@@ -90,6 +90,14 @@ class _PatientDashboardInitialPageState
             elevation: 0,
             backgroundColor: theme.colorScheme.primary,
             expandedHeight: 16.h,
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.notifications_outlined,
+                    color: Colors.white),
+                onPressed: () => Navigator.of(context, rootNavigator: true)
+                    .pushNamed(AppRoutes.notifications),
+              ),
+            ],
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
                 padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
@@ -176,13 +184,8 @@ class _PatientDashboardInitialPageState
                           appointmentData: _patientData["upcomingAppointment"]
                               as Map<String, dynamic>,
                           onReschedule: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: const Text(
-                                    'Reschedule appointment feature'),
-                                backgroundColor: theme.colorScheme.primary,
-                              ),
-                            );
+                            Navigator.of(context, rootNavigator: true)
+                                .pushNamed(AppRoutes.doctorAppointment);
                           },
                           onCancel: () {
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -216,20 +219,17 @@ class _PatientDashboardInitialPageState
                     ),
                   ),
                   SizedBox(height: 1.5.h),
+                  // Row 1: Doctor & Pharmacy
                   Row(
                     children: [
                       Expanded(
                         child: QuickActionButtonWidget(
                           icon: 'calendar_today',
-                          label: 'Book Appointment',
+                          label: 'Doctor Appointment',
                           color: theme.colorScheme.primary,
                           onTap: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: const Text('Book appointment feature'),
-                                backgroundColor: theme.colorScheme.primary,
-                              ),
-                            );
+                            Navigator.of(context, rootNavigator: true)
+                                .pushNamed(AppRoutes.doctorAppointment);
                           },
                         ),
                       ),
@@ -237,48 +237,102 @@ class _PatientDashboardInitialPageState
                       Expanded(
                         child: QuickActionButtonWidget(
                           icon: 'shopping_bag',
-                          label: 'Shop Products',
+                          label: 'Drepto Pharmacy',
                           color: theme.colorScheme.secondary,
                           onTap: () {
                             Navigator.of(context, rootNavigator: true)
-                                .pushNamed('/guest-store-page');
+                                .pushNamed(AppRoutes.pharmacy);
                           },
                         ),
                       ),
                     ],
                   ),
                   SizedBox(height: 2.h),
+                  // Row 2: Lab & Nurse
                   Row(
                     children: [
                       Expanded(
                         child: QuickActionButtonWidget(
-                          icon: 'folder_open',
-                          label: 'View Records',
-                          color: theme.colorScheme.tertiary,
+                          icon: 'science',
+                          label: 'Lab Tests',
+                          color: Colors.purple,
                           onTap: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content:
-                                    const Text('View health records feature'),
-                                backgroundColor: theme.colorScheme.tertiary,
-                              ),
-                            );
+                            Navigator.of(context, rootNavigator: true)
+                                .pushNamed(AppRoutes.bookLabTest);
                           },
                         ),
                       ),
                       SizedBox(width: 3.w),
                       Expanded(
                         child: QuickActionButtonWidget(
-                          icon: 'emergency',
-                          label: 'Emergency',
-                          color: theme.colorScheme.error,
+                          icon: 'medical_services',
+                          label: 'Nurse Visit',
+                          color: theme.colorScheme.tertiary,
                           onTap: () {
+                            Navigator.of(context, rootNavigator: true)
+                                .pushNamed(AppRoutes.nurseAppointment);
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 2.h),
+                  // Row 3: Ambulance & Records
+                  Row(
+                    children: [
+                      Expanded(
+                        child: QuickActionButtonWidget(
+                          icon: 'emergency',
+                          label: 'Ambulance',
+                          color: Colors.red,
+                          onTap: () {
+                            Navigator.of(context, rootNavigator: true)
+                                .pushNamed(AppRoutes.ambulance);
+                          },
+                        ),
+                      ),
+                      SizedBox(width: 3.w),
+                      Expanded(
+                        child: QuickActionButtonWidget(
+                          icon: 'folder_open',
+                          label: 'My Records',
+                          color: Colors.indigo,
+                          onTap: () {
+                            // Ideally switch to Records tab
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: const Text('Emergency contact: 911'),
-                                backgroundColor: theme.colorScheme.error,
-                              ),
+                              const SnackBar(
+                                  content: Text(
+                                      'Use bottom navigation for Records')),
                             );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 2.h),
+                  // Row 4: About & Contact
+                  Row(
+                    children: [
+                      Expanded(
+                        child: QuickActionButtonWidget(
+                          icon: 'info',
+                          label: 'About Us',
+                          color: Colors.blue,
+                          onTap: () {
+                            Navigator.of(context, rootNavigator: true)
+                                .pushNamed('/about-us');
+                          },
+                        ),
+                      ),
+                      SizedBox(width: 3.w),
+                      Expanded(
+                        child: QuickActionButtonWidget(
+                          icon: 'mail',
+                          label: 'Contact Us',
+                          color: Colors.orange,
+                          onTap: () {
+                            Navigator.of(context, rootNavigator: true)
+                                .pushNamed('/contact-us');
                           },
                         ),
                       ),
@@ -333,12 +387,8 @@ class _PatientDashboardInitialPageState
           SizedBox(height: 2.h),
           ElevatedButton(
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: const Text('Book appointment feature'),
-                  backgroundColor: theme.colorScheme.primary,
-                ),
-              );
+              Navigator.of(context, rootNavigator: true)
+                  .pushNamed(AppRoutes.doctorAppointment);
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: theme.colorScheme.primary,

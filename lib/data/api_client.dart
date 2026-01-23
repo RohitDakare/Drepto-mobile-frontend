@@ -14,6 +14,9 @@ class ApiClient {
   static const String _refreshTokenKey = 'refresh_token';
   static const String _userRoleKey = 'user_role';
 
+  // Add API endpoints from the website
+  static const String baseUrl = 'http://34.14.153.43:6001';
+
   ApiClient._internal() {
     _dio = Dio(
       BaseOptions(
@@ -186,6 +189,29 @@ class ApiClient {
     } on DioException catch (e) {
       throw _handleError(e);
     }
+  }
+
+  Future<Response> fetchMedicines() async {
+    return await _dio.get('/api/medicines');
+  }
+
+  Future<Response> fetchLabTests() async {
+    return await _dio.get('/api/lab-tests');
+  }
+
+  Future<Response> fetchOrders() async {
+    return await _dio.get('/api/orders');
+  }
+
+  Future<Response> login(String email, String password) async {
+    return await _dio.post('/api/auth/login', data: {
+      'email': email,
+      'password': password,
+    });
+  }
+
+  Future<Response> register(Map<String, dynamic> userData) async {
+    return await _dio.post('/api/auth/register', data: userData);
   }
 
   // Error handling

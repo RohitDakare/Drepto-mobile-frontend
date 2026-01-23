@@ -7,6 +7,8 @@ import './widgets/assigned_patients_card_widget.dart';
 import './widgets/header_info_widget.dart';
 import './widgets/quick_actions_widget.dart';
 import './widgets/today_appointments_card_widget.dart';
+import './tabs/tasks_tab.dart';
+import './tabs/schedule_tab.dart';
 
 /// Nurse Dashboard screen for task management and appointment coordination
 /// Implements tab bar navigation with Dashboard, Tasks, Schedule, Profile tabs
@@ -161,266 +163,11 @@ class _NurseDashboardState extends State<NurseDashboard>
   }
 
   Widget _buildTasksTab(ThemeData theme) {
-    final List<Map<String, dynamic>> allTasks = [];
-
-    return RefreshIndicator(
-      onRefresh: () async {
-        await Future.delayed(const Duration(seconds: 1));
-      },
-      child: ListView.separated(
-        padding: EdgeInsets.all(4.w),
-        itemCount: allTasks.length,
-        separatorBuilder: (context, index) => SizedBox(height: 2.h),
-        itemBuilder: (context, index) {
-          final task = allTasks[index];
-          return _buildTaskCard(task, theme);
-        },
-      ),
-    );
-  }
-
-  Widget _buildTaskCard(Map<String, dynamic> task, ThemeData theme) {
-    Color priorityColor;
-    switch (task["priority"]) {
-      case "urgent":
-        priorityColor = Colors.red;
-        break;
-      case "scheduled":
-        priorityColor = Colors.orange;
-        break;
-      case "completed":
-        priorityColor = Colors.green;
-        break;
-      default:
-        priorityColor = theme.colorScheme.onSurfaceVariant;
-    }
-
-    return GestureDetector(
-      onLongPress: () {
-        _showTaskDetailsDialog(context, task);
-      },
-      child: Card(
-        elevation: 2,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: priorityColor, width: 2),
-        ),
-        child: Padding(
-          padding: EdgeInsets.all(4.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      task["patientName"],
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 3.w,
-                      vertical: 0.5.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: priorityColor.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      task["priority"].toString().toUpperCase(),
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: priorityColor,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 1.h),
-              Row(
-                children: [
-                  CustomIconWidget(
-                    iconName: 'room',
-                    color: theme.colorScheme.onSurfaceVariant,
-                    size: 16,
-                  ),
-                  SizedBox(width: 2.w),
-                  Text(
-                    'Room ${task["roomNumber"]}',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 0.5.h),
-              Row(
-                children: [
-                  CustomIconWidget(
-                    iconName: 'medical_services',
-                    color: theme.colorScheme.onSurfaceVariant,
-                    size: 16,
-                  ),
-                  SizedBox(width: 2.w),
-                  Expanded(
-                    child: Text(
-                      task["taskType"],
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 1.h),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      CustomIconWidget(
-                        iconName: 'access_time',
-                        color: theme.colorScheme.primary,
-                        size: 16,
-                      ),
-                      SizedBox(width: 2.w),
-                      Text(
-                        task["time"],
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.primary,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      CustomIconWidget(
-                        iconName: 'timer',
-                        color: theme.colorScheme.onSurfaceVariant,
-                        size: 16,
-                      ),
-                      SizedBox(width: 2.w),
-                      Text(
-                        task["duration"],
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              if (task["status"] != "completed") ...[
-                SizedBox(height: 1.h),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () {},
-                        style: OutlinedButton.styleFrom(
-                          side: BorderSide(color: theme.colorScheme.primary),
-                          padding: EdgeInsets.symmetric(vertical: 1.h),
-                        ),
-                        child: Text(
-                          'View Details',
-                          style: theme.textTheme.labelMedium,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 2.w),
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: () {},
-                        style: ElevatedButton.styleFrom(
-                          padding: EdgeInsets.symmetric(vertical: 1.h),
-                        ),
-                        child: Text(
-                          'Complete',
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: theme.colorScheme.onPrimary,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
+    return const NurseTasksTab();
   }
 
   Widget _buildScheduleTab(ThemeData theme) {
-    final List<Map<String, dynamic>> scheduleData = [];
-
-    return RefreshIndicator(
-      onRefresh: () async {
-        await Future.delayed(const Duration(seconds: 1));
-      },
-      child: ListView.separated(
-        padding: EdgeInsets.all(4.w),
-        itemCount: scheduleData.length,
-        separatorBuilder: (context, index) => SizedBox(height: 2.h),
-        itemBuilder: (context, index) {
-          final schedule = scheduleData[index];
-          return Card(
-            elevation: 1,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: ListTile(
-              leading: Container(
-                padding: EdgeInsets.all(2.w),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: CustomIconWidget(
-                  iconName: schedule["icon"],
-                  color: theme.colorScheme.primary,
-                  size: 24,
-                ),
-              ),
-              title: Text(
-                schedule["type"],
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: 0.5.h),
-                  Text(
-                    schedule["description"],
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  SizedBox(height: 0.5.h),
-                  Text(
-                    schedule["time"],
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
+    return const NurseScheduleTab();
   }
 
   Widget _buildProfileTab(ThemeData theme) {
@@ -440,14 +187,14 @@ class _NurseDashboardState extends State<NurseDashboard>
           ),
           SizedBox(height: 2.h),
           Text(
-            'Jennifer Martinez, RN',
+            'Loading...',
             style: theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w600,
             ),
           ),
           SizedBox(height: 0.5.h),
           Text(
-            'Emergency Department',
+            'Loading...',
             style: theme.textTheme.bodyLarge?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -595,57 +342,6 @@ class _NurseDashboardState extends State<NurseDashboard>
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text('Cancel'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showTaskDetailsDialog(BuildContext context, Map<String, dynamic> task) {
-    final theme = Theme.of(context);
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Task Details', style: theme.textTheme.titleLarge),
-        content: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Patient: ${task["patientName"]}',
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              SizedBox(height: 1.h),
-              Text('Room: ${task["roomNumber"]}'),
-              Text('Task: ${task["taskType"]}'),
-              Text('Time: ${task["time"]}'),
-              Text('Duration: ${task["duration"]}'),
-              SizedBox(height: 1.h),
-              Text(
-                'Required Supplies:',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              ...(task["supplies"] as List).map((supply) => Text('• $supply')),
-              SizedBox(height: 1.h),
-              Text(
-                'Notes:',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Text(task["notes"]),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('Close'),
           ),
         ],
       ),
